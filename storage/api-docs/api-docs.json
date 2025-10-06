@@ -1,0 +1,392 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "АвтоГродно",
+        "description": "API сайта АвтоГродно",
+        "contact": {
+            "email": "support@example.com"
+        },
+        "license": {
+            "name": "MIT",
+            "url": "https://opensource.org/licenses/MIT "
+        },
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/tickets": {
+            "get": {
+                "tags": [
+                    "Tickets"
+                ],
+                "summary": "Получить список заявок (если параметры не указаны - получим все заявки)",
+                "parameters": [
+                    {
+                        "name": "timestamp_from",
+                        "in": "path",
+                        "required": false,
+                        "description": "C какой даты делать выборку заявок",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "timestamp_to",
+                        "in": "path",
+                        "required": false,
+                        "description": "По какую дату делать выборку заявок",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Массив заявок",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/TicketResponse"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Неавторизован",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "error": {
+                                            "type": "string",
+                                            "example": "Unauthorized."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/tickets/update": {
+            "post": {
+                "tags": [
+                    "Tickets"
+                ],
+                "summary": "Ответить на заявку",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TicketUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Заявка успешно обновлена",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Неверный запрос",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Неавторизован",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "error": {
+                                            "type": "string",
+                                            "example": "Unauthorized."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "TicketUpdateRequest": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "nullable": false,
+                        "description": "Идентификатор заявки для обновления"
+                    },
+                    "number": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "Можно указать со стороны 1С, для внутреннего отслеживания"
+                    },
+                    "title": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Заголовок сообщения (Обязательно указываем, если есть параметр message)",
+                        "example": "ГродноАвтосервис"
+                    },
+                    "message": {
+                        "type": "string",
+                        "format": "longtext",
+                        "nullable": true,
+                        "description": "Ответ на обращение либо на комментарий в заявке (Обязательно указываем, если есть параметр title)"
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": false,
+                        "description": "Статус обновляемой заявки, статусы могут быть обсуждаемы",
+                        "example": "NEW, SEEN, OPENED, IN_PROGRESS, WAITING_PAYMENT, CLOSED, REOPENED"
+                    }
+                }
+            },
+            "TicketResponse": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "Идентификатор заявки на сайте",
+                        "nullable": false
+                    },
+                    "number": {
+                        "type": "integer",
+                        "description": "Кастомный номер заявки если необходим",
+                        "nullable": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Название заявки, если указано клиентом сайта",
+                        "nullable": true
+                    },
+                    "phone": {
+                        "type": "string",
+                        "description": "Телефон клиента, если указан",
+                        "nullable": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "description": "Почтовый ящик клиента, если указан",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "Статус заявки, перечень статусов может быть согласован",
+                        "nullable": false,
+                        "example": "NEW, SEEN, OPENED, IN_PROGRESS, WAITING_PAYMENT, CLOSED, REOPENED"
+                    },
+                    "description": {
+                        "type": "string",
+                        "format": "longtext",
+                        "description": "Описание заявки от клиента, описание его ситуации"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "Тип заявки (причина обращения), типы могут быть дополнены",
+                        "example": "Покупка авто, Ремонт авто, Ремонт кузова, Техосмотр, Запрос обратного звонка, Запрос консультации, Запись на СТО"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Дата создания заявки"
+                    },
+                    "media": {
+                        "type": "object",
+                        "description": "Массив фотографий",
+                        "example": "['https://avto.mediakit.by/uploads/media/sdlkfhsdkfh.webp']"
+                    },
+                    "comments": {
+                        "properties": {
+                            "title": {
+                                "type": "string",
+                                "description": "Заголовок сообщения, как правило ФИО"
+                            },
+                            "message": {
+                                "type": "string",
+                                "description": "Сообщение клиента сайта"
+                            },
+                            "date": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Дата создания"
+                            }
+                        }
+                    },
+                    "auto": {
+                        "properties": {
+                            "brand": {
+                                "type": "string",
+                                "description": "Марка авто",
+                                "nullable": false
+                            },
+                            "model": {
+                                "type": "string",
+                                "description": "Модель авто",
+                                "nullable": false
+                            },
+                            "description": {
+                                "type": "string",
+                                "description": "Описание авто",
+                                "nullable": true
+                            },
+                            "body_type": {
+                                "type": "string",
+                                "description": "Тип кузова",
+                                "nullable": false
+                            },
+                            "color": {
+                                "type": "string",
+                                "description": "Цвет авто",
+                                "nullable": true
+                            },
+                            "reg_number": {
+                                "type": "string",
+                                "description": "Регистрационный номер авто",
+                                "nullable": true
+                            },
+                            "vin": {
+                                "type": "string",
+                                "description": "VIN авто",
+                                "nullable": true
+                            },
+                            "year": {
+                                "type": "integer",
+                                "description": "Год выпуска авто",
+                                "nullable": true
+                            },
+                            "mileage": {
+                                "type": "integer",
+                                "description": "Пробег авто (в км)",
+                                "nullable": true
+                            },
+                            "privod": {
+                                "type": "string",
+                                "description": "Привод авто",
+                                "nullable": false,
+                                "example": "FWD, RWD, AWD, 4WD"
+                            },
+                            "kpp": {
+                                "type": "string",
+                                "description": "Коробка передач авто",
+                                "nullable": false,
+                                "example": "MECHANIC, AUTOMATIC, HALF_AUTOMATIC"
+                            },
+                            "engine_name": {
+                                "type": "string",
+                                "description": "Наименование двигателя авто",
+                                "nullable": true
+                            },
+                            "engine_power": {
+                                "type": "integer",
+                                "description": "Лошадиные силы двигателя",
+                                "nullable": true
+                            },
+                            "engine_type": {
+                                "type": "string",
+                                "description": "Тип двигателя авто",
+                                "nullable": false,
+                                "example": "PETROL, DIESEL, GAS, HYBRID, ELECTRIC"
+                            },
+                            "engine_volume": {
+                                "type": "integer",
+                                "format": "float",
+                                "description": "Объем двигателя авто (в литрах)",
+                                "nullable": true
+                            },
+                            "view_date": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Дата последнего осмотра авто",
+                                "nullable": true
+                            },
+                            "update_oil_date": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Дата последней замены масла авто",
+                                "nullable": true
+                            }
+                        }
+                    },
+                    "service": {
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "description": "Название СТО"
+                            },
+                            "city": {
+                                "type": "string",
+                                "description": "Город"
+                            },
+                            "address": {
+                                "type": "string",
+                                "description": "Адрес"
+                            },
+                            "phone": {
+                                "type": "string",
+                                "description": "Номер телефона СТО"
+                            }
+                        }
+                    }
+                },
+                "type": "object"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Tickets",
+            "description": "Заявки от пользователей сайта, включая информацию об авто если она есть"
+        }
+    ]
+}
